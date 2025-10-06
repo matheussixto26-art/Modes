@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA Modeladora 3D</title>
+    <style>
+        body { font-family: sans-serif; display: flex; flex-direction: column; align-items: center; padding: 2rem; background-color: #f0f0f0; }
+        #viewer-container { width: 80%; height: 500px; border: 1px solid #ccc; margin-top: 2rem; background-color: white; }
+        h1 { color: #333; }
+        input[type="file"] { margin-bottom: 1rem; }
+        button { padding: 10px 20px; font-size: 16px; cursor: pointer; }
+    </style>
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+</head>
+<body>
+
+    <h1>IA Modeladora de GLB</h1>
+    <p>Envie uma foto e veja a mágica acontecer.</p>
+
+    <input type="file" id="imageUpload" accept="image/*">
+    <button id="generateButton">Gerar Modelo 3D</button>
+
+    <div id="viewer-container">
+        <model-viewer id="modelViewer" 
+                      src="" 
+                      ar 
+                      ar-modes="webxr scene-viewer quick-look" 
+                      camera-controls 
+                      poster="placeholder.png" 
+                      shadow-intensity="1"
+                      auto-rotate>
+        </model-viewer>
+    </div>
+
+    <script>
+        const imageUpload = document.getElementById('imageUpload');
+        const generateButton = document.getElementById('generateButton');
+        const modelViewer = document.getElementById('modelViewer');
+
+        generateButton.addEventListener('click', async () => {
+            if (!imageUpload.files || imageUpload.files.length === 0) {
+                alert('Por favor, selecione uma imagem primeiro.');
+                return;
+            }
+
+            const file = imageUpload.files[0];
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            alert('Enviando imagem para a IA... Isso pode levar alguns minutos.');
+
+            try {
+                // Esta URL aponta para a sua função de backend na Vercel
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    body: formData, 
+                });
+
+                if (!response.ok) {
+                    throw new Error('Falha na geração do modelo.');
+                }
+
+                // O backend retorna o modelo como um arquivo binário
+                const modelBlob = await response.blob();
+                const modelUrl = URL.createObjectURL(modelBlob);
+
+                // Carrega o novo modelo no visualizador
+                modelViewer.src = modelUrl;
+                alert('Modelo 3D gerado com sucesso!');
+
+            } catch (error) {
+                console.error('Erro:', error);
+                alert('Ocorreu um erro ao gerar o modelo.');
+            }
+        });
+    </script>
+</body>
+</html>
